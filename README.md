@@ -45,7 +45,7 @@ It never changes your programs. Do that in the Rain Bird app as usual.
 ### Step 1. Install AppDaemon (skip if you already have it)
 1. In Home Assistant go to **Settings → Apps → Install app** and search for **AppDaemon**.
 2. Click **Install**, then **Start**. Turn on **Start on boot** and **Watchdog**.
-3. Open the AppDaemon app's **Configuration** tab and check that **port 5050** is set under **Network** (type 5050 in the box if it is empty), then save and restart the add-on.
+3. Open the AppDaemon app's **Configuration** tab and check that **port 5050** is set under **Network** (type 5050 in the box if it is empty), then save and restart the app.
 
 ### Step 2. Copy the app into AppDaemon
 1. Download this repository (green **Code** button → **Download ZIP**) and unzip it.
