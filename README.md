@@ -2,6 +2,12 @@
 
 **One simple page to water your garden from any phone, tablet or wall screen at home, with no app, no login and no digging through Home Assistant.**
 
+## The problem
+
+The Rain Bird app is very slow to open. Every time you open it, it first downloads and syncs the current settings to your device. That can take 90 seconds, and sometimes it fails.
+
+**This page is instant to load.** The only thing you can't do is make changes to the programs. For that, use the Rain Bird app as usual.
+
 ## Why you'd want it
 
 - **Anyone in the house can use it.** Partners, kids, house-sitters and guests don't need a Home Assistant account. Open the page, tap a zone, tap a time.
