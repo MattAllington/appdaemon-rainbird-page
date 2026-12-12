@@ -64,7 +64,8 @@ class Schedule(unittest.TestCase):
     def test_calendar_programs_replace_typed_ones(self):
         runs = s.runs_from_events(self.events, self.NAMES, TZ)
         data = {"runs": runs, "programs": s.program_rows(self.events, self.NAMES, self.NOW, TZ)}
-        out = s.overlay({"programs": [], "upcoming": []}, data, self.NOW, TZ)
+        out = s.overlay({"programs": [], "upcoming": [], "programs_note": "typed in"}, data, self.NOW, TZ)
+        self.assertEqual(out["programs_note"], "")
         self.assertEqual(len(out["programs"]), 3)
         self.assertEqual(len(out["upcoming"]), 7)
 

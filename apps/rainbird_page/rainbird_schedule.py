@@ -190,6 +190,7 @@ def overlay(out, data, now, tz):
     none) leaves the typed-in static_programs alone and shows no 'coming up' list instead of seven empty days."""
     if data and data["programs"]:
         out["programs"] = data["programs"]
+        out["programs_note"] = ""           # a note about typed-in programs no longer applies
     if data and data["runs"]:
         out["upcoming"] = schedule_days(data["runs"], now, tz)
     return out
