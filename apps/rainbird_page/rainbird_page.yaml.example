@@ -1,0 +1,29 @@
+# Copy these entries into AppDaemon's apps.yaml (or save as apps/rainbird_page/rainbird_page.yaml).
+# Everything except the two app headers is optional.
+
+rainbird_web:
+  module: rainbird_web
+  class: RainbirdWeb
+  title: Rain Bird                    # heading on the page
+  # zones: found automatically from the Rain Bird integration. Only list them to hide some or rename them.
+  # zones:
+  #   - {entity: switch.rain_bird_sprinkler_1, name: Front Lawn}
+  #   - {entity: switch.rain_bird_sprinkler_2, name: Back Lawn}
+  # calendar: calendar.rain_bird_controller     # where the programs are read from (default shown)
+  # rain_delay_entity: number.rain_bird_controller_rain_delay
+  # rain_sensor_entity: binary_sensor.rain_bird_controller_rainsensor
+  # timezone: Australia/Sydney                  # default: the timezone AppDaemon is set to
+  #
+  # Some controllers do not expose their programs in the calendar. Then type them in:
+  # programs_note: "Typed in by hand. Update if you change a program."
+  # static_programs:                            # zone, days, start, run, program
+  #   - [Front Lawn, "Mon, Wed, Fri", "6:00 am", "20 min", A]
+  #
+  # Only if AppDaemon is not the Home Assistant add-on:
+  # ha_url: http://homeassistant.local:8123
+  # token: !secret ha_token                     # a long-lived access token
+
+# Optional: publishes sensor.rainbird_schedule (next run + markdown tables) for a normal dashboard card.
+# rainbird_schedule:
+#   module: rainbird_schedule
+#   class: RainbirdSchedule
