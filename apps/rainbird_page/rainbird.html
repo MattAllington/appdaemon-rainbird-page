@@ -101,7 +101,7 @@ function render(d) {
   if (d.rain_delay) text += ' · rain delay ' + d.rain_delay + ' d';
   if (d.raining) text += ' · rain sensor wet';
   b.textContent = text;
-  d.zones.forEach((z, i) => { const p = $('pill' + i); p.textContent = !z.known ? 'unavailable' : z.on ? 'ON' : 'off'; p.className = 'pill' + (z.on ? ' on' : ''); });
+  d.zones.forEach((z, i) => { const p = $('pill' + i); p.textContent = !z.known ? 'unavailable' : z.on ? 'on - watering' : 'currently off'; p.className = 'pill' + (z.on ? ' on' : ''); });
   $('pnote').textContent = d.programs_note;
   const t = $('programs'); t.textContent = '';
   const head = el('tr'); ['Zone', 'Days', 'Start', 'Run', 'Program'].forEach(h => head.append(el('th', h))); t.append(head);
