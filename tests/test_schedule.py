@@ -52,6 +52,22 @@ class Schedule(unittest.TestCase):
                   {"entity_id": "switch.other", "attributes": {}}]
         self.assertEqual(s.zone_names(states), {2: "Back Lawn"})
 
+    def test_empty_calendar_keeps_typed_in_programs(self):
+        typed = [{"zone": "Back Lawn", "days": "Daily", "start": "4:00 am", "run": "60 min", "program": ""}]
+        empty = {"runs": [], "programs": [], "days": [], "next": "none"}
+        out = s.overlay({"programs": typed, "upcoming": []}, empty, self.NOW, TZ)
+        self.assertEqual(out["programs"], typed)
+        self.assertEqual(out["upcoming"], [])
+        out = s.overlay({"programs": typed, "upcoming": []}, None, self.NOW, TZ)      # calendar read failed
+        self.assertEqual(out["programs"], typed)
+
+    def test_calendar_programs_replace_typed_ones(self):
+        runs = s.runs_from_events(self.events, self.NAMES, TZ)
+        data = {"runs": runs, "programs": s.program_rows(self.events, self.NAMES, self.NOW, TZ)}
+        out = s.overlay({"programs": [], "upcoming": []}, data, self.NOW, TZ)
+        self.assertEqual(len(out["programs"]), 3)
+        self.assertEqual(len(out["upcoming"]), 7)
+
 
 if __name__ == "__main__":
     unittest.main()

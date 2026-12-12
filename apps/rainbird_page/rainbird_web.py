@@ -114,9 +114,7 @@ class RainbirdWeb(hass.Hass if hass else object):
                     self.log("schedule read failed: %r" % e, level="WARNING")
                     data = None
                 self.cache = (time.time(), data)      # a failure is remembered too, so we do not retry every poll
-            if self.cache[1]:
-                out["programs"] = self.cache[1]["programs"]
-                out["upcoming"] = sched.schedule_days(self.cache[1]["runs"], now, self.tz)
+            sched.overlay(out, self.cache[1], now, self.tz)
         return out
 
     # ---- guards ----

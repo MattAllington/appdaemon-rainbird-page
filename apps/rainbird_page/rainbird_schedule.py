@@ -164,6 +164,16 @@ def read(base, token, calendar, now, tz):
             "programs": program_rows(events, names, now, tz)}
 
 
+def overlay(out, data, now, tz):
+    """Put what the calendar says into the page data. A calendar with nothing in it (some controllers expose
+    none) leaves the typed-in static_programs alone and shows no 'coming up' list instead of seven empty days."""
+    if data and data["programs"]:
+        out["programs"] = data["programs"]
+    if data and data["runs"]:
+        out["upcoming"] = schedule_days(data["runs"], now, tz)
+    return out
+
+
 def build(base, token, calendar, now, tz):
     d = read(base, token, calendar, now, tz)
     return d["runs"], schedule_text(d["days"]), d["next"], programs_text(d["programs"])
