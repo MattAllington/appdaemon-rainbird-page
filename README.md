@@ -1,5 +1,7 @@
 # Rain Bird Page
 
+> **There is a newer, simpler version.** [Rain Bird Page as a Home Assistant integration](https://github.com/MattAllington/ha-rainbird-page) installs from the Marketplace, needs no AppDaemon, and does the same thing. Use that one unless you specifically want an AppDaemon app (for example to keep the page on its own port).
+
 **One simple page to water your garden from any phone, tablet or wall screen at home, with no app, no login and no digging through Home Assistant.**
 
 ## The problem
