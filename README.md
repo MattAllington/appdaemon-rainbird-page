@@ -38,18 +38,18 @@ It never changes your programs. Do that in the Rain Bird app as usual.
 ## What you need
 
 - Home Assistant with the **Rain Bird integration** already set up (you can already see switches like `switch.rain_bird_sprinkler_1`).
-- The **AppDaemon** add-on (free, official). Step 1 below shows how to add it if you don't have it.
+- The **AppDaemon** app (free, official; called an add-on in older versions of Home Assistant). Step 1 below shows how to install it if you don't have it. Apps need Home Assistant OS.
 
 ## How to install it
 
 ### Step 1. Install AppDaemon (skip if you already have it)
-1. In Home Assistant go to **Settings → Add-ons → Add-on store** and search for **AppDaemon**.
+1. In Home Assistant go to **Settings → Apps → Install app** and search for **AppDaemon**.
 2. Click **Install**, then **Start**. Turn on **Start on boot** and **Watchdog**.
-3. Open the add-on's **Configuration** tab and check that **port 5050** is set under **Network** (type 5050 in the box if it is empty), then save and restart the add-on.
+3. Open the AppDaemon app's **Configuration** tab and check that **port 5050** is set under **Network** (type 5050 in the box if it is empty), then save and restart the add-on.
 
 ### Step 2. Copy the app into AppDaemon
 1. Download this repository (green **Code** button → **Download ZIP**) and unzip it.
-2. Get at AppDaemon's folder. The easiest ways are the **Samba share** or **File editor** add-ons. The folder is called `addon_configs`, then `a0d7b954_appdaemon`, then `apps`.
+2. Get at AppDaemon's folder. The easiest ways are the **Samba share** or **File editor** apps. The folder is called `addon_configs`, then `a0d7b954_appdaemon`, then `apps`.
 3. Copy the whole **`rainbird_page`** folder (from this repository's `apps` folder) into that `apps` folder. You should end up with `.../apps/rainbird_page/rainbird_web.py`.
 
 ### Step 3. Tell AppDaemon to run it
@@ -62,7 +62,7 @@ rainbird_web:
   class: RainbirdWeb
 ```
 
-3. Restart the AppDaemon add-on. Open its **Log** tab. You should see **"Rain Bird page ready"** and the number of zones it found.
+3. Restart the AppDaemon app. Open its **Log** tab. You should see **"Rain Bird page ready"** and the number of zones it found.
 
 ### Step 4. Open the page
 Go to `http://<your Home Assistant address>:5050/local/rainbird.html` on any device on your home network, for example `http://homeassistant.local:5050/local/rainbird.html`.
@@ -81,8 +81,8 @@ Bookmark it, or on an iPhone or iPad tap **Share → Add to Home Screen**, on An
 ### Optional settings
 Everything has a sensible default. To change things, add lines under `rainbird_web:` in `apps.yaml`. Every option is in [`rainbird_page.yaml.example`](apps/rainbird_page/rainbird_page.yaml.example): rename or hide zones, change the page title, point at different entities, set the timezone, or type in programs by hand.
 
-### Installing with HACS instead
-HACS can install it too (HACS → ⋮ → **Custom repositories** → add this repository, category **AppDaemon**). Careful: HACS puts AppDaemon apps in `/config/appdaemon/apps`, but the official AppDaemon add-on reads `addon_configs/a0d7b954_appdaemon/apps`. If you use the add-on, the manual steps above are the simplest.
+### Not in the Marketplace
+Home Assistant's Marketplace (Settings → Marketplace) installs integrations, dashboard content, themes and templates. It does not install apps, and this is an AppDaemon app, so install it by hand as above.
 
 ## Programs and schedule
 
@@ -112,7 +112,7 @@ python tests/mock_server.py               # the page with a fake controller, htt
 
 ## Status
 
-Based on a page the author runs at home on two Rain Bird controllers (Home Assistant OS, AppDaemon add-on). This single-site release was run on
+Based on a page the author runs at home on two Rain Bird controllers (Home Assistant OS, AppDaemon app). This single-site release was run on
 AppDaemon 4.5 against a real controller: zones found automatically, programs read from the calendar (checked on an ESP-Me and an ST8x-WiFi2), page served, and the safety checks
 refuse bad requests. Starting and stopping a zone from this version has not been tried yet. Please open an issue if something does not work on your setup.
 

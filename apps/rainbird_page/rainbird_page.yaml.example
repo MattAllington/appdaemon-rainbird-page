@@ -19,7 +19,7 @@ rainbird_web:
   # static_programs:                            # zone, days, start, run, program
   #   - [Front Lawn, "Mon, Wed, Fri", "6:00 am", "20 min", A]
   #
-  # Only if AppDaemon is not the Home Assistant add-on:
+  # Only if AppDaemon is not the Home Assistant app:
   # ha_url: http://homeassistant.local:8123
   # token: !secret ha_token                     # a long-lived access token
 
