@@ -68,6 +68,29 @@ class Schedule(unittest.TestCase):
         self.assertEqual(len(out["programs"]), 3)
         self.assertEqual(len(out["upcoming"]), 7)
 
+    def test_st8x_one_event_per_zone(self):
+        """ST8x controllers: 'PGM A: Zone 2', empty description, length from start to end."""
+        def ev(day, start, end, zone):
+            return {"summary": "PGM A: Zone %d" % zone, "description": "", "rrule": "FREQ=DAILY",
+                    "start": {"dateTime": "2026-12-%02dT%s:00+10:30" % (day, start)},
+                    "end": {"dateTime": "2026-12-%02dT%s:00+10:30" % (day, end)}}
+        names = {1: "Back Lawn", 2: "Road Side", 8: "Herb Garden"}
+        events = [ev(13, "04:00", "05:00", 2), ev(13, "10:00", "10:30", 1), ev(13, "14:00", "14:10", 8),
+                  ev(14, "04:00", "05:00", 2), ev(14, "10:00", "10:30", 1), ev(14, "14:00", "14:10", 8)]
+        rows = s.program_rows(events, names, self.NOW, TZ)
+        got = [(r["zone"], r["days"], r["start"], r["run"], r["program"]) for r in rows]
+        self.assertEqual(got, [("Road Side", "Every day", "4:00 am", "1 h", "A"),
+                               ("Back Lawn", "Every day", "10:00 am", "30 min", "A"),
+                               ("Herb Garden", "Every day", "2:00 pm", "10 min", "A")])
+        runs = s.runs_from_events(events, names, TZ)
+        self.assertEqual(len(runs), 6)
+        self.assertEqual(runs[0][1:], ("Road Side", 60))
+
+    def test_all_day_events_are_ignored(self):
+        events = [{"summary": "PGM A: Zone 1", "start": {"date": "2026-12-14"}, "end": {"date": "2026-12-15"}}]
+        self.assertEqual(s.runs_from_events(events, {}, TZ), [])
+        self.assertEqual(s.program_rows(events, {}, self.NOW, TZ), [])
+
 
 if __name__ == "__main__":
     unittest.main()

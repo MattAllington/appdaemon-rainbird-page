@@ -26,6 +26,27 @@ WEEK = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]
 WEEKDAY = {d: n for d, n in zip(WEEK, ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])}
 
 
+def event_zones(ev):
+    """(zone, minutes) for each zone run in a calendar event, in order. Two shapes exist:
+    - ESP-Me style: one event per program, the zones listed in the description ("Zone 3: 20 min").
+    - ST8x style: one event per zone, titled "PGM A: Zone 2", empty description, length = end - start."""
+    found = [(int(z), int(h or 0) * 60 + int(m or 0)) for z, h, m in ZONE_LINE.findall(ev.get("description") or "")]
+    if found:
+        return found
+    m = re.search(r"Zone\s+(\d+)", ev.get("summary") or "", re.I)
+    try:
+        start = dt.datetime.fromisoformat(ev["start"]["dateTime"])
+        end = dt.datetime.fromisoformat(ev["end"]["dateTime"])
+    except (KeyError, ValueError):
+        return []
+    return [(int(m.group(1)), int((end - start).total_seconds() // 60))] if m else []
+
+
+def program_name(ev):
+    """'PGM A: Zone 2' or 'PGM A' -> 'A'."""
+    return (ev.get("summary") or "").split(":")[0].replace("PGM ", "").strip()
+
+
 def clock(t):
     return "%d:%02d %s" % ((t.hour % 12) or 12, t.minute, "am" if t.hour < 12 else "pm")
 
@@ -56,18 +77,17 @@ def program_rows(events, names, now, tz):
     """The programs themselves: one row per zone run in a program, with its days, start time and length."""
     now = now.astimezone(tz)
     rows = {}
-    for ev in sorted(events, key=lambda e: e["start"]["dateTime"]):
+    for ev in sorted((e for e in events if "dateTime" in e.get("start", {})), key=lambda e: e["start"]["dateTime"]):
         start = dt.datetime.fromisoformat(ev["start"]["dateTime"]).astimezone(tz)
         offset = 0
-        for z, h, m in ZONE_LINE.findall(ev.get("description") or ""):
-            minutes = int(h or 0) * 60 + int(m or 0)
+        for z, minutes in event_zones(ev):
             at = start + dt.timedelta(minutes=offset)
-            key = (ev.get("summary", ""), int(z), at.hour, at.minute, ev.get("rrule") or "")
+            key = (program_name(ev), z, at.hour, at.minute, ev.get("rrule") or "")
             upcoming = at + dt.timedelta(minutes=minutes) > now
             have = rows.get(key)
             # keep the first occurrence, but prefer the next one still to come (for "next <date>")
             if have is None or (upcoming and have[0] + dt.timedelta(minutes=minutes) <= now):
-                rows[key] = (at, names.get(int(z), "Zone " + z), minutes, ev.get("summary", "").replace("PGM ", ""))
+                rows[key] = (at, names.get(z, "Zone %d" % z), minutes, program_name(ev))
             offset += minutes
     out = []
     for key, (at, zone, minutes, prog) in sorted(rows.items(), key=lambda kv: (kv[1][3], kv[1][0].time())):
@@ -89,11 +109,12 @@ def runs_from_events(events, names, tz):
     """One entry per zone run: (start, zone name, minutes). A program with several zones runs them in turn."""
     runs = []
     for ev in events:
+        if "dateTime" not in ev.get("start", {}):
+            continue                # all-day entries
         start = dt.datetime.fromisoformat(ev["start"]["dateTime"]).astimezone(tz)
         offset = 0
-        for z, h, m in ZONE_LINE.findall(ev.get("description") or ""):
-            minutes = int(h or 0) * 60 + int(m or 0)
-            runs.append((start + dt.timedelta(minutes=offset), names.get(int(z), "Zone " + z), minutes))
+        for z, minutes in event_zones(ev):
+            runs.append((start + dt.timedelta(minutes=offset), names.get(z, "Zone %d" % z), minutes))
             offset += minutes
     return sorted(runs)
 

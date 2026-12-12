@@ -86,7 +86,8 @@ HACS can install it too (HACS → ⋮ → **Custom repositories** → add this r
 
 ## Programs and schedule
 
-The schedule comes from the Rain Bird integration's calendar entity (`calendar.rain_bird_controller`). Not every controller exposes its programs
+The schedule comes from the Rain Bird integration's calendar entity (`calendar.rain_bird_controller`). It understands both ways controllers report
+programs (ESP-Me style, and ST8x style with one entry per zone), as long as your Home Assistant is recent enough to have pyrainbird 6.9 or newer. Some controllers still don't expose their programs
 there. If yours doesn't, the page says so and you can type your programs into `apps.yaml` (`static_programs`, see the example file).
 The page never changes your programs. Do that in the Rain Bird app.
 
@@ -112,7 +113,7 @@ python tests/mock_server.py               # the page with a fake controller, htt
 ## Status
 
 Based on a page the author runs at home on two Rain Bird controllers (Home Assistant OS, AppDaemon add-on). This single-site release was run on
-AppDaemon 4.5 against a real controller: zones found automatically, programs read from the calendar, page served, and the safety checks
+AppDaemon 4.5 against a real controller: zones found automatically, programs read from the calendar (checked on an ESP-Me and an ST8x-WiFi2), page served, and the safety checks
 refuse bad requests. Starting and stopping a zone from this version has not been tried yet. Please open an issue if something does not work on your setup.
 
 ## Licence
