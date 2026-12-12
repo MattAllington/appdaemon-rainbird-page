@@ -1,38 +1,54 @@
 # Rain Bird Page
 
-A simple web page for your Rain Bird sprinklers, built as an [AppDaemon](https://appdaemon.readthedocs.io/) app for Home Assistant's
-[Rain Bird integration](https://www.home-assistant.io/integrations/rainbird/).
+**One simple page to water your garden from any phone, tablet or wall screen at home, with no app, no login and no digging through Home Assistant.**
 
-- **Water now**: start any zone for 5, 10, 20, 30 or 60 minutes.
-- **STOP ALL WATERING** button.
-- Shows what is running, the rain delay and the rain sensor.
-- Shows your programs and what is due in the next 7 days, with your real zone names.
-- Works on a phone, tablet or kiosk with **no Home Assistant login**, so family and guests can use it.
+## Why you'd want it
+
+- **Anyone in the house can use it.** Partners, kids, house-sitters and guests don't need a Home Assistant account. Open the page, tap a zone, tap a time.
+- **Water the garden in two taps.** Pots looking dry? Tap the zone, tap 10 min. No waiting for the next program and no opening the Rain Bird app and signing in.
+- **A big red STOP button.** Sprinkler on the neighbour's car or the path? One tap stops all watering.
+- **See what's happening at a glance.** What's running now, whether a rain delay is set, whether the rain sensor is wet.
+- **See the plan in plain English.** Your programs and the next 7 days of watering, listed by zone name ("Back Lawn, Tue 6:00 am, 20 min") instead of "PGM A".
+- **Works on anything with a browser.** Put it on the fridge tablet, a phone Home Screen, or a hallway screen.
+- **Safe for your setup.** It talks to Home Assistant for you, so your Home Assistant password and token never reach the phone, and it only lets people water your sprinkler zones, for 1 to 60 minutes at a time.
+
+## What it does
+
+| On the page | What it does |
+|---|---|
+| **Water now** | One card per zone with 5, 10, 20, 30 and 60 minute buttons. Asks "are you sure?" before it starts. |
+| **STOP ALL WATERING** | Stops everything that is running. |
+| **Status banner** | "Watering now: Back Lawn", "Nothing watering", rain delay days, rain sensor wet. Refreshes every 10 seconds. |
+| **Schedule** | Your controller's programs: zone, days, start time, run length. |
+| **Coming up** | What is due each day for the next week, with finished runs crossed off. |
+
+It never changes your programs. Do that in the Rain Bird app as usual.
 
 > ## Read this first: there is no password
 > Anyone who can reach the page can start and stop your sprinklers. It is meant for **your home network only**.
-> **Never forward port 5050 on your router** and do not put it on the internet. If you need access away from home, use a VPN
+> **Never forward port 5050 on your router** and do not put it on the internet. If you want it away from home, use a VPN
 > such as Tailscale or WireGuard.
->
-> Built-in guards: only your Rain Bird zones, 1 to 60 minutes per run, and a request must carry a custom header and come from
-> the same address, so another website open on your phone can't trigger it. Your Home Assistant token stays inside AppDaemon.
 
-## Requirements
+## What you need
 
-- Home Assistant with the **Rain Bird integration** set up (zone switches such as `switch.rain_bird_sprinkler_1`).
-- **AppDaemon** (the Home Assistant add-on, or your own install) with its HTTP server on, which is the default on port 5050.
+- Home Assistant with the **Rain Bird integration** already set up (you can already see switches like `switch.rain_bird_sprinkler_1`).
+- The **AppDaemon** add-on (free, official). Step 1 below shows how to add it if you don't have it.
 
-## Install
+## How to install it
 
-### With HACS
-1. HACS → ⋮ → **Custom repositories** → add this repository's URL, category **AppDaemon**.
-2. Install **Rain Bird Page** and restart AppDaemon.
+### Step 1. Install AppDaemon (skip if you already have it)
+1. In Home Assistant go to **Settings → Add-ons → Add-on store** and search for **AppDaemon**.
+2. Click **Install**, then **Start**. Turn on **Start on boot** and **Watchdog**.
+3. Open the add-on's **Configuration** tab and check that **port 5050** is set under **Network** (type 5050 in the box if it is empty), then save and restart the add-on.
 
-### By hand
-Copy the `apps/rainbird_page` folder into AppDaemon's `apps` folder.
+### Step 2. Copy the app into AppDaemon
+1. Download this repository (green **Code** button → **Download ZIP**) and unzip it.
+2. Get at AppDaemon's folder. The easiest ways are the **Samba share** or **File editor** add-ons. The folder is called `addon_configs`, then `a0d7b954_appdaemon`, then `apps`.
+3. Copy the whole **`rainbird_page`** folder (from this repository's `apps` folder) into that `apps` folder. You should end up with `.../apps/rainbird_page/rainbird_web.py`.
 
-### Then, either way
-Add this to AppDaemon's `apps.yaml`:
+### Step 3. Tell AppDaemon to run it
+1. In the same `apps` folder, open **`apps.yaml`** (create it if it isn't there).
+2. Add these lines at the bottom and save:
 
 ```yaml
 rainbird_web:
@@ -40,14 +56,27 @@ rainbird_web:
   class: RainbirdWeb
 ```
 
-Restart AppDaemon and open `http://<your AppDaemon host>:5050/local/rainbird.html`.
-Add it to your phone's Home Screen for an app-like icon.
+3. Restart the AppDaemon add-on. Open its **Log** tab. You should see **"Rain Bird page ready"** and the number of zones it found.
 
-The zones are found automatically. See [`rainbird_page.yaml.example`](apps/rainbird_page/rainbird_page.yaml.example) for every option
-(rename or hide zones, change the page title, point at different entities, set the timezone).
+### Step 4. Open the page
+Go to `http://<your Home Assistant address>:5050/local/rainbird.html` on any device on your home network, for example `http://homeassistant.local:5050/local/rainbird.html`.
 
-On start-up the app copies `rainbird.html` into AppDaemon's `www` folder, which AppDaemon serves as `/local/`. If it can't, the log says
-so and you copy `apps/rainbird_page/rainbird.html` into `<appdaemon config>/www/` yourself.
+Bookmark it, or on an iPhone or iPad tap **Share → Add to Home Screen**, on Android **⋮ → Add to Home screen**.
+
+### If something isn't right
+| What you see | What to do |
+|---|---|
+| Page not found | Wait a minute after restarting. Check the AppDaemon log for "Rain Bird page ready". If it says it could not copy `rainbird.html`, copy `rainbird.html` from the `rainbird_page` folder into `addon_configs/a0d7b954_appdaemon/www/` yourself. |
+| "No Rain Bird zones found" in the log | List your zones by hand, see the options below. |
+| "Not available" under Coming up | Your controller doesn't share its programs with Home Assistant. Type them in, see below. |
+| "Cannot reach the Rain Bird page service" | AppDaemon is stopped or restarting. Wait and try again. |
+| Watering won't start | The controller is busy. Wait a few seconds and tap again. |
+
+### Optional settings
+Everything has a sensible default. To change things, add lines under `rainbird_web:` in `apps.yaml`. Every option is in [`rainbird_page.yaml.example`](apps/rainbird_page/rainbird_page.yaml.example): rename or hide zones, change the page title, point at different entities, set the timezone, or type in programs by hand.
+
+### Installing with HACS instead
+HACS can install it too (HACS → ⋮ → **Custom repositories** → add this repository, category **AppDaemon**). Careful: HACS puts AppDaemon apps in `/config/appdaemon/apps`, but the official AppDaemon add-on reads `addon_configs/a0d7b954_appdaemon/apps`. If you use the add-on, the manual steps above are the simplest.
 
 ## Programs and schedule
 
