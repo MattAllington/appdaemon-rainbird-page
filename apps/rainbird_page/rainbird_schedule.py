@@ -174,9 +174,18 @@ def plugin_settings(app):
     objs = app.AD.plugins.plugin_objs
     name = next((n for n in ("default", "HASS") if n in objs), next(iter(objs)))
     cfg = objs[name]["object"].config
-    token = cfg["token"]
+
+    def field(key):                 # newer AppDaemon gives an object, older ones a dict
+        return cfg.get(key) if isinstance(cfg, dict) else getattr(cfg, key, None)
+    token = field("token")
     token = token.get_secret_value() if hasattr(token, "get_secret_value") else str(token)
-    return (cfg.get("ha_url") or "http://supervisor/core"), token
+    return (str(field("ha_url") or "http://supervisor/core")), token
+
+
+def resolve_tz(app):
+    """`timezone:` from apps.yaml, else AppDaemon's own timezone (a name in old versions, an object in new ones)."""
+    tz = app.args.get("timezone") or app.get_timezone()
+    return tz if isinstance(tz, dt.tzinfo) else ZoneInfo(str(tz))
 
 
 class RainbirdSchedule(hass.Hass if hass else object):
@@ -188,7 +197,7 @@ class RainbirdSchedule(hass.Hass if hass else object):
         url, token = plugin_settings(self)
         self.base = a.get("ha_url", url)
         self.token = a.get("token") or token
-        self.tz = ZoneInfo(a.get("timezone") or self.get_timezone())
+        self.tz = resolve_tz(self)
         self.run_every(self.tick, "now+15", 600)
 
     def tick(self, kwargs):

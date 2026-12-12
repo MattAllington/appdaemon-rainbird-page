@@ -19,7 +19,6 @@ import os
 import shutil
 import time
 import urllib.request
-from zoneinfo import ZoneInfo
 
 try:
     import hassapi as hass
@@ -39,7 +38,7 @@ class RainbirdWeb(hass.Hass if hass else object):
         url, token = sched.plugin_settings(self)
         self.base = a.get("ha_url", url)
         self.token = a.get("token") or token
-        self.tz = ZoneInfo(a.get("timezone") or self.get_timezone())
+        self.tz = sched.resolve_tz(self)
         self.title = a.get("title", "Rain Bird")
         self.calendar = a.get("calendar", "calendar.rain_bird_controller")
         self.static_programs = [dict(zip(("zone", "days", "start", "run", "program"), row))

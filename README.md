@@ -111,8 +111,9 @@ python tests/mock_server.py               # the page with a fake controller, htt
 
 ## Status
 
-Based on a page the author runs at home on two Rain Bird controllers (Home Assistant OS, AppDaemon add-on). This single-site release is new and
-has been tested offline only (schedule maths and the page against a mock controller), so please open an issue if something does not work on your setup.
+Based on a page the author runs at home on two Rain Bird controllers (Home Assistant OS, AppDaemon add-on). This single-site release was run on
+AppDaemon 4.5 against a real controller: zones found automatically, programs read from the calendar, page served, and the safety checks
+refuse bad requests. Starting and stopping a zone from this version has not been tried yet. Please open an issue if something does not work on your setup.
 
 ## Licence
 
